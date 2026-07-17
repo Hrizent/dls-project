@@ -1,0 +1,8 @@
+fast:
+  label: Fast
+  description: Fast YOLO11n checkpoint fine-tuned for VisDrone.
+  weights_path: artifacts/weights/visdrone-fast.pt
+accurate:
+  label: Accurate
+  description: More accurate YOLO11s checkpoint fine-tuned for VisDrone.
+  weights_path: artifacts/weights/visdrone-accurate.pt
