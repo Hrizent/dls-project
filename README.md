@@ -1,6 +1,6 @@
 # dls-project
 
-VisDrone detection workspace with a FastAPI backend, Streamlit demo UI, and shipped YOLO checkpoints.
+VisDrone detection app with a Streamlit frontend, a FastAPI backend, and shipped YOLO checkpoints.
 
 ## Stack
 
@@ -10,10 +10,58 @@ VisDrone detection workspace with a FastAPI backend, Streamlit demo UI, and ship
 - Streamlit
 - Ultralytics YOLO
 
-## Setup
+## Deployment
+
+- Frontend: Streamlit Community Cloud
+- Live app: https://visdrone-detection-mkauo8k2nzavku48fkgnwz.streamlit.app/
+- Backend: Render web service
+- Weights: committed to this repository
+
+Render Free web services currently provide `512 MB` RAM. In this project that
+is often not enough for YOLO inference, so pressing `Predict` can kill the
+backend process, especially with `accurate` or `extreme`. Use a larger Render
+instance or deploy only the lightest model.
+
+## Installation
+
+1. Install dependencies:
 
 ```bash
 uv sync
+```
+
+2. Create a project-root `.env` for the local backend:
+
+```bash
+VISDRONE_BACKEND_HOST=127.0.0.1
+VISDRONE_BACKEND_PORT=8000
+VISDRONE_FRONTEND_BACKEND_URL=http://127.0.0.1:8000
+VISDRONE_MODEL_MANIFEST_PATH=configs/models.yaml
+VISDRONE_SUPABASE_URL=https://your-project.supabase.co
+VISDRONE_SUPABASE_ANON_KEY=your-anon-key
+VISDRONE_SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+VISDRONE_SUPABASE_JWT_SECRET=your-jwt-secret
+```
+
+3. Copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` and set
+the frontend values:
+
+```toml
+frontend_backend_url = "http://127.0.0.1:8000"
+supabase_url = "https://your-project.supabase.co"
+supabase_anon_key = "your-anon-key"
+```
+
+4. Start the backend in the first terminal:
+
+```bash
+uv run uvicorn backend.app:app --host 127.0.0.1 --port 8000 --reload
+```
+
+5. Start the frontend in the second terminal:
+
+```bash
+uv run streamlit run streamlit_app.py
 ```
 
 ## Run tests
@@ -22,18 +70,6 @@ uv sync
 uv run pytest
 uv run basedpyright
 uv run ruff check .
-```
-
-## Run the backend
-
-```bash
-uv run uvicorn backend.app:app --reload
-```
-
-## Run the frontend
-
-```bash
-uv run streamlit run streamlit_app.py
 ```
 
 ## Required weights
@@ -63,16 +99,6 @@ Required environment variables:
 For local Streamlit runs, you can also copy `.streamlit/secrets.toml.example`
 to `.streamlit/secrets.toml`. The frontend reads Streamlit secrets first and
 falls back to `.env`.
-
-## Optional retraining
-
-If you want to reproduce or improve the shipped checkpoints, use:
-
-- `uv run python scripts/train.py --model fast`
-- `uv run python scripts/train.py --model accurate`
-- `uv run python scripts/train.py --model extreme`
-- Colab workflow: `colab/visdrone_yolo_training.ipynb`
-- Dataset config template: `configs/visdrone-dataset.yaml`
 
 ## Model evaluation
 
