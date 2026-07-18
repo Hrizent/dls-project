@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import socket
 from dataclasses import dataclass
+from datetime import datetime
 from typing import ClassVar
 
 import httpx2
@@ -24,7 +25,19 @@ class ModelPayload(BaseModel):
     weights_path: str
 
 
+class PredictionHistoryPayload(BaseModel):
+    model_config: ClassVar[ConfigDict] = ConfigDict(frozen=True)
+
+    id: str
+    user_id: str
+    model_id: str
+    original_filename: str
+    detection_count: int
+    created_at: datetime
+
+
 _HEALTH_ADAPTER = TypeAdapter(HealthPayload)
+_HISTORY_ADAPTER = TypeAdapter(list[PredictionHistoryPayload])
 _MODELS_ADAPTER = TypeAdapter(list[ModelPayload])
 
 _LIMITS = httpx2.Limits(
@@ -71,10 +84,12 @@ class ApiClient:
         image_bytes: bytes,
         model_id: str,
         confidence: float,
+        access_token: str,
     ) -> PredictionResponse:
         with _create_client(base_url=self.base_url) as client:
             response = client.post(
                 "/predict",
+                headers={"Authorization": f"Bearer {access_token}"},
                 data={"model_id": model_id, "confidence": str(confidence)},
                 files={"file": (filename, image_bytes, "image/jpeg")},
             )
@@ -92,3 +107,12 @@ class ApiClient:
             response = client.get("/models")
             _ = response.raise_for_status()
         return _MODELS_ADAPTER.validate_json(response.text)
+
+    def history(self, *, access_token: str) -> list[PredictionHistoryPayload]:
+        with _create_client(base_url=self.base_url) as client:
+            response = client.get(
+                "/history",
+                headers={"Authorization": f"Bearer {access_token}"},
+            )
+            _ = response.raise_for_status()
+        return _HISTORY_ADAPTER.validate_json(response.text)

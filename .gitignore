@@ -23,3 +23,12 @@ archive/
 archive.zip
 
 .omo/
+.debug-journal.md
+.codegraph/
+runs/
+fast_results.csv
+medium_results.csv
+extreme_results.csv
+
+docs/superpowers/
+sql/

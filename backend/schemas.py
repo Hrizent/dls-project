@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime
 from enum import StrEnum
 from typing import ClassVar
 
@@ -9,6 +10,7 @@ from pydantic import BaseModel, ConfigDict
 class ModelId(StrEnum):
     FAST = "fast"
     ACCURATE = "accurate"
+    EXTREME = "extreme"
 
 
 class HealthResponse(BaseModel):
@@ -45,3 +47,14 @@ class PredictionResponse(BaseModel):
     image_height: int
     inference_ms: float
     detections: list[Detection]
+
+
+class PredictionHistoryRecord(BaseModel):
+    model_config: ClassVar[ConfigDict] = ConfigDict(frozen=True)
+
+    id: str
+    user_id: str
+    model_id: str
+    original_filename: str
+    detection_count: int
+    created_at: datetime

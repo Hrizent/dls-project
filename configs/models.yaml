@@ -6,3 +6,7 @@ accurate:
   label: Accurate
   description: More accurate YOLO11s checkpoint fine-tuned for VisDrone.
   weights_path: artifacts/weights/visdrone-accurate.pt
+extreme:
+  label: Extreme
+  description: Most accurate YOLO11m checkpoint fine-tuned for VisDrone.
+  weights_path: artifacts/weights/visdrone-extreme.pt

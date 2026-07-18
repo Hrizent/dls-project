@@ -8,7 +8,11 @@ from ultralytics import YOLO
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", choices=["fast", "accurate"], required=True)
+    parser.add_argument(
+        "--model",
+        choices=["fast", "accurate", "extreme"],
+        required=True,
+    )
     parser.add_argument(
         "--dataset",
         default="configs/visdrone-dataset.yaml",
@@ -22,13 +26,17 @@ def parse_args() -> argparse.Namespace:
 def resolve_base_model(model_name: str) -> str:
     if model_name == "fast":
         return "yolo11n.pt"
-    return "yolo11s.pt"
+    if model_name == "accurate":
+        return "yolo11s.pt"
+    return "yolo11m.pt"
 
 
 def resolve_run_name(model_name: str) -> str:
     if model_name == "fast":
         return "visdrone-fast"
-    return "visdrone-accurate"
+    if model_name == "accurate":
+        return "visdrone-accurate"
+    return "visdrone-extreme"
 
 
 def main() -> None:

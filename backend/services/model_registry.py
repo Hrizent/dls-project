@@ -28,6 +28,7 @@ class _ManifestEntry(TypedDict):
 class _ManifestDocument(TypedDict):
     fast: _ManifestEntry
     accurate: _ManifestEntry
+    extreme: _ManifestEntry
 
 
 _MANIFEST_ADAPTER = TypeAdapter(_ManifestDocument)
@@ -74,6 +75,7 @@ class ModelRegistry:
 
         fast = raw_manifest["fast"]
         accurate = raw_manifest["accurate"]
+        extreme = raw_manifest["extreme"]
 
         return {
             ModelId.FAST: _ManifestModel(
@@ -87,6 +89,12 @@ class ModelRegistry:
                 label=accurate["label"],
                 description=accurate["description"],
                 weights_path=accurate["weights_path"],
+            ),
+            ModelId.EXTREME: _ManifestModel(
+                id=ModelId.EXTREME,
+                label=extreme["label"],
+                description=extreme["description"],
+                weights_path=extreme["weights_path"],
             ),
         }
 
