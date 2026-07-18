@@ -7,7 +7,7 @@ from typing import Self
 from uuid import uuid4
 
 import pytest
-from backend.settings import Settings
+from backend.settings import Settings, _collect_streamlit_secrets
 from frontend.api_client import ApiClient
 
 
@@ -39,15 +39,15 @@ def test_settings_include_supabase_fields() -> None:
     assert settings.supabase_jwt_secret == jwt_value
 
 
-def test_settings_accept_non_mvp_environment_aliases(
+def test_settings_accept_canonical_environment_variables(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     jwt_alias_value = "alias-jwt"
 
-    monkeypatch.delenv("VISDRONE_MVP_SUPABASE_URL", raising=False)
-    monkeypatch.delenv("VISDRONE_MVP_SUPABASE_ANON_KEY", raising=False)
-    monkeypatch.delenv("VISDRONE_MVP_SUPABASE_SERVICE_ROLE_KEY", raising=False)
-    monkeypatch.delenv("VISDRONE_MVP_SUPABASE_JWT_SECRET", raising=False)
+    monkeypatch.delenv("VISDRONE_SUPABASE_URL", raising=False)
+    monkeypatch.delenv("VISDRONE_SUPABASE_ANON_KEY", raising=False)
+    monkeypatch.delenv("VISDRONE_SUPABASE_SERVICE_ROLE_KEY", raising=False)
+    monkeypatch.delenv("VISDRONE_SUPABASE_JWT_SECRET", raising=False)
     monkeypatch.setenv("VISDRONE_SUPABASE_URL", "https://alias.supabase.co")
     monkeypatch.setenv("VISDRONE_SUPABASE_ANON_KEY", "alias-anon")
     monkeypatch.setenv("VISDRONE_SUPABASE_SERVICE_ROLE_KEY", "alias-service")
@@ -67,6 +67,28 @@ def test_settings_accept_non_mvp_environment_aliases(
         "VISDRONE_SUPABASE_JWT_SECRET",
     ):
         _ = os.environ.pop(key, None)
+
+
+def test_settings_accept_streamlit_secret_values() -> None:
+    values = _collect_streamlit_secrets(
+        {
+            "frontend_backend_url": "https://api.example.com",
+            "supabase_url": "https://streamlit.supabase.co",
+            "visdrone": {
+                "supabase_anon_key": "streamlit-anon",
+                "VISDRONE_SUPABASE_SERVICE_ROLE_KEY": "streamlit-service",
+                "VISDRONE_SUPABASE_JWT_SECRET": "streamlit-jwt",
+            },
+        }
+    )
+
+    settings = Settings(**values)
+
+    assert settings.frontend_backend_url == "https://api.example.com"
+    assert settings.supabase_url == "https://streamlit.supabase.co"
+    assert settings.supabase_anon_key == "streamlit-anon"
+    assert settings.supabase_service_role_key == "streamlit-service"
+    assert settings.supabase_jwt_secret == "streamlit-jwt"
 
 
 def test_predict_sends_bearer_token(monkeypatch: pytest.MonkeyPatch) -> None:

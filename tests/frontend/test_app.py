@@ -438,7 +438,9 @@ def test_signed_in_view_uses_editorial_shell_copy(
     assert any("detection workspace" in caption.lower() for caption in captions)
 
 
-def test_workspace_not_mvp_branding(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_workspace_uses_detection_workspace_branding(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     captured_page_titles: list[str] = []
     captured_titles: list[str] = []
 

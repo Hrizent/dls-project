@@ -13,7 +13,7 @@ dist/
 
 .env
 
-artifacts/weights/*.pt
+
 artifacts/weights/*.onnx
 artifacts/sample-images/*.jpg
 artifacts/sample-images/*.jpeg
@@ -32,3 +32,5 @@ extreme_results.csv
 
 docs/superpowers/
 sql/
+
+.streamlit/secrets.toml

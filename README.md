@@ -66,7 +66,9 @@ Required environment variables:
 - `VISDRONE_SUPABASE_SERVICE_ROLE_KEY`
 - `VISDRONE_SUPABASE_JWT_SECRET`
 
-Legacy `VISDRONE_MVP_*` variable names are still accepted for backward compatibility.
+For local Streamlit runs, you can also copy `.streamlit/secrets.toml.example`
+to `.streamlit/secrets.toml`. The frontend reads Streamlit secrets first and
+falls back to `.env`.
 
 ## Training
 
