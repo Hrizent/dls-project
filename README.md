@@ -1,6 +1,6 @@
 # dls-project
 
-VisDrone detection workspace with a FastAPI backend, Streamlit demo UI, and a Google Colab training workflow.
+VisDrone detection workspace with a FastAPI backend, Streamlit demo UI, and shipped YOLO checkpoints.
 
 ## Stack
 
@@ -38,7 +38,7 @@ uv run streamlit run streamlit_app.py
 
 ## Required weights
 
-Place trained model files at:
+The repository already includes the trained model files used by the app:
 
 - `artifacts/weights/visdrone-fast.pt`
 - `artifacts/weights/visdrone-accurate.pt`
@@ -53,12 +53,6 @@ The app now supports:
 - sign out
 - per-user prediction history stored in Supabase
 
-Before using auth/history, configure Supabase and run:
-
-```sql
-sql/supabase_prediction_history.sql
-```
-
 Required environment variables:
 
 - `VISDRONE_SUPABASE_URL`
@@ -70,7 +64,9 @@ For local Streamlit runs, you can also copy `.streamlit/secrets.toml.example`
 to `.streamlit/secrets.toml`. The frontend reads Streamlit secrets first and
 falls back to `.env`.
 
-## Training
+## Optional retraining
+
+If you want to reproduce or improve the shipped checkpoints, use:
 
 - `uv run python scripts/train.py --model fast`
 - `uv run python scripts/train.py --model accurate`
@@ -85,10 +81,10 @@ Current 30-epoch validation results for the shipped checkpoints:
 | App model | Base checkpoint | Training log | mAP@0.5 | mAP@0.5:0.95 | 30-epoch train time |
 | --- | --- | --- | --- | --- | --- |
 | `fast` | `yolo11n.pt` | `fast_results.csv` | `0.27962` | `0.15728` | `4960.75 s` |
-| `accurate` | `yolo11s.pt` | `medium_results.csv` | `0.36936` | `0.21463` | `5254.53 s` |
+| `accurate` | `yolo11s.pt` | `accurate_results.csv` | `0.36936` | `0.21463` | `5254.53 s` |
 | `extreme` | `yolo11m.pt` | `extreme_results.csv` | `0.43948` | `0.26398` | `8504.34 s` |
 
-These values come from the final validation row of each training log. `medium_results.csv` is the YOLO11s run used for the shipped `accurate` checkpoint.
+These values come from the final validation row of each training log. `accurate_results.csv` is the YOLO11s run used for the shipped `accurate` checkpoint.
 
 ## API
 
