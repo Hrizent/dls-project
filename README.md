@@ -1,8 +1,8 @@
 # dls-project
 
-![](images/1.png)
-![](images/2.png)
-![](images/3.png)
+![1](images/1.jpg)
+![2](images/2.jpg)
+![3](images/3.jpg)
 
 VisDrone detection app with a Streamlit frontend, a FastAPI backend, and shipped YOLO checkpoints.
 
